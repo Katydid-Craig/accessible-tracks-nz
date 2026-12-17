@@ -22,16 +22,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build data/tracks.json
-        run: node scripts/build-data.mjs ${{ inputs.skip_osm && '--no-osm' || '' }}
+        # The script saves as it goes, so if OpenStreetMap is slow and this stops at
+        # 110 minutes, the tracks done so far are still saved by the next step.
+        run: timeout 110m node scripts/build-data.mjs ${{ inputs.skip_osm && '--no-osm' || '' }} || echo "::warning::Build stopped early; saving what was done"
       - name: Commit if changed
         run: |
+          test -s data/tracks.json || { echo "No data built"; exit 1; }
           if git diff --quiet -- data/tracks.json && git ls-files --error-unmatch data/tracks.json >/dev/null 2>&1; then
             echo "No changes"; exit 0
           fi
@@ -39,4 +42,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/tracks.json
           git commit -m "Refresh track data"
-          git push
+          git pull --rebase origin main && git push

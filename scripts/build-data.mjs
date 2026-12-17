@@ -183,6 +183,7 @@ async function pathDetails(T) {
     try { ways = await overpass(`[out:json][timeout:180];(${parts});out tags geom;`); }
     catch (e) { log('batch', i, 'failed:', e.message); continue; }
     for (const t of group) {
+      t._pathsDone = true;
       const o = { mapped: 0, surf: {}, wcYes: 0, wcLimited: 0, wcNo: 0, steps: 0, incl: null, width: null, smooth: {} };
       for (const w of ways) {
         if (!w.geometry || !bboxNear(t.bbox, bboxOf([w.geometry.map(g => [g.lat, g.lon])]), 30)) continue;
@@ -203,8 +204,30 @@ async function pathDetails(T) {
       t.osm = { mapped: Math.round(o.mapped), surf: rnd(o.surf), wcYes: Math.round(o.wcYes), wcLimited: Math.round(o.wcLimited), wcNo: Math.round(o.wcNo), steps: Math.round(o.steps), incl: o.incl, width: o.width, smooth: rnd(o.smooth) };
     }
     log('paths', Math.min(i + BATCH, T.length), '/', T.length);
+    if ((i / BATCH) % 10 === 9) await save(true);
     await sleep(2000);
   }
+}
+
+// Writes data/tracks.json. Called after each stage, so a slow OpenStreetMap run still leaves usable data.
+let prevOsm = null;
+async function save(osmDone, last) {
+  if (prevOsm === null) { try { prevOsm = JSON.parse(await readFile(OUT, 'utf8')); } catch (e) { prevOsm = false; } }
+  const old = prevOsm ? new Map(prevOsm.tracks.map(t => [t.id, t])) : new Map();
+  const rows = T.map(t => {
+    const r = { ...t };
+    // OSM details missing this run (OSM failed or not reached yet): keep last week's
+    const o = old.get(t.id); if (o) for (const k of ['osm', 'toilet', 'accToilet', 'mobPark']) if (!r[k] && o[k] && !(osmDone && k !== 'osm') && !(t._pathsDone && k === 'osm')) r[k] = o[k];
+    // Map pin and directions: the track point nearest to mobility parking or a toilet, otherwise the track's first point
+    const near = r.mobPark?.ll || r.toilet?.ll;
+    let s = t.lines[0][0];
+    if (near) { let bd = Infinity; for (const l of t.lines) for (const p of l) { const d = hav(p, near); if (d < bd) { bd = d; s = p; } } }
+    r.s = s; delete r.bbox; delete r._pathsDone;
+    return r;
+  }).sort((a, b) => a.name.localeCompare(b.name));
+  const out = { built: new Date().toISOString(), osm: osmDone ? new Date().toISOString() : prevOsm?.osm, tracks: rows };
+  await writeFile(OUT, JSON.stringify(out));
+  if (last) log('wrote', rows.length, 'tracks,', Math.round(JSON.stringify(out).length / 1024), 'KB');
 }
 
 /* ---------- main ---------- */
@@ -220,24 +243,9 @@ if (!NO_OSM) {
       else if (acc) t.accToilet = t.toilet;
       const mp = nearest(t.lines, mob, 500); if (mp) t.mobPark = { d: mp.d, n: mp.n, ll: mp.p.map(r5) };
     }
+    await save(true);
     await pathDetails(T);
     osmOk = true;
   } catch (e) { log('OSM step failed, keeping DOC data only:', e.message); }
 }
-// If OSM failed this week, carry last week's OSM details over instead of dropping them
-let osmDate = osmOk ? new Date().toISOString() : undefined;
-if (!osmOk) {
-  try { const old = JSON.parse(await readFile(OUT, 'utf8')); const byId = new Map(old.tracks.map(t => [t.id, t])); osmDate = old.osm;
-    for (const t of T) { const o = byId.get(t.id); if (o) for (const k of ['osm', 'toilet', 'accToilet', 'mobPark']) if (o[k]) t[k] = o[k]; } } catch (e) {}
-}
-// Map pin and directions: the track point nearest to mobility parking or a toilet, otherwise the track's first point
-for (const t of T) {
-  const near = t.mobPark?.ll || t.toilet?.ll;
-  let s = t.lines[0][0];
-  if (near) { let bd = Infinity; for (const l of t.lines) for (const p of l) { const d = hav(p, near); if (d < bd) { bd = d; s = p; } } }
-  t.s = s; delete t.bbox;
-}
-T.sort((a, b) => a.name.localeCompare(b.name));
-const out = { built: new Date().toISOString(), osm: osmDate, tracks: T };
-await writeFile(OUT, JSON.stringify(out));
-log('wrote', T.length, 'tracks,', Math.round(JSON.stringify(out).length / 1024), 'KB');
+await save(osmOk, true);
