@@ -111,8 +111,8 @@ function detailRows(t) {
   const tl = t.toilet, at = t.accToilet;
   if (at && at.d <= NEAR) rows.push(['Accessible toilet', `${fmtD(at.d)} from the track${at.name ? ' (' + at.name + ')' : ''}${at.inside ? ', inside a building' : ''}`]);
   else if (tl) rows.push(['Toilet', `${fmtD(tl.d)} from the track, wheelchair access ${tl.wc === 'no' ? 'marked as no' : tl.wc === 'limited' ? 'limited' : 'not recorded'}${at ? `. Accessible toilet ${fmtD(at.d)} away` : ''}`]);
-  else rows.push(['Toilet', at ? `Accessible toilet ${fmtD(at.d)} away` : 'None recorded within 500 m']);
-  rows.push(['Mobility parking', t.mobPark ? `${fmtD(t.mobPark.d)} from the track${t.mobPark.n ? `, ${t.mobPark.n} space${t.mobPark.n === 1 ? '' : 's'}` : ''}` : 'None recorded within 500 m']);
+  else rows.push(['Toilet', at ? `Accessible toilet ${fmtD(at.d)} away` : 'None recorded in OpenStreetMap within 500 m']);
+  rows.push(['Mobility parking', t.mobPark ? `${fmtD(t.mobPark.d)} from the track${t.mobPark.n ? `, ${t.mobPark.n} space${t.mobPark.n === 1 ? '' : 's'}` : ''}` : 'None recorded in OpenStreetMap within 500 m']);
   if (t.dogs) rows.push(['Dogs', t.dogs.replace(/ -hunting$/, ' (hunting)')]);
   return rows;
 }
