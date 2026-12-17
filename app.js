@@ -293,7 +293,7 @@ function build(rows) {
 async function load() {
   info = {}; $('dataline').textContent = 'Loading tracks…';
   try {
-    const r = await fetch(C.dataUrl); if (!r.ok) throw new Error(r.status);
+    const r = await fetch(C.dataUrl, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     info.built = j.built;
     build(j.tracks);

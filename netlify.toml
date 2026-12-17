@@ -20,8 +20,3 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"
