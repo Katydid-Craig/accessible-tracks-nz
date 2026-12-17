@@ -1,0 +1,42 @@
+name: Refresh track data
+
+# Rebuilds data/tracks.json from DOC and OpenStreetMap every Monday morning (NZ time),
+# and whenever you press "Run workflow" on the Actions tab.
+on:
+  schedule:
+    - cron: "0 17 * * 0"   # Sunday 17:00 UTC = Monday 5 or 6am in New Zealand
+  workflow_dispatch:
+    inputs:
+      skip_osm:
+        description: "DOC data only (skip OpenStreetMap details)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build data/tracks.json
+        run: node scripts/build-data.mjs ${{ inputs.skip_osm && '--no-osm' || '' }}
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/tracks.json && git ls-files --error-unmatch data/tracks.json >/dev/null 2>&1; then
+            echo "No changes"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tracks.json
+          git commit -m "Refresh track data"
+          git push

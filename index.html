@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Accessible Tracks NZ: wheelchair-friendly walks in New Zealand</title>
+<meta name="description" content="Map of wheelchair-accessible and easy walking tracks in New Zealand, from Department of Conservation data, with surface, steps, accessible toilets and mobility parking nearby. Find tracks near you and report problems.">
+<meta name="theme-color" content="#1d6b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Accessible Tracks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Accessible Tracks NZ">
+<meta property="og:description" content="Wheelchair-accessible and easy walks in New Zealand, with surface, steps, accessible toilets and mobility parking nearby.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#list">Skip to the list of tracks</a>
+<header>
+ <div class="hrow">
+  <h1>Accessible Tracks NZ</h1>
+  <div class="hbtns">
+   <button class="hb" id="near" type="button">Near me</button>
+   <button class="hb s" id="addMissing" type="button" aria-label="Report a missing track"><span class="lg">Report a missing track</span><span class="sm">Missing track</span></button>
+   <button class="hb s" id="feedback" type="button">Feedback</button>
+  </div>
+ </div>
+ <p id="dataline" aria-live="polite">Loading tracks…</p>
+</header>
+<main>
+ <section id="side" aria-label="Track list and filters">
+  <div id="controls">
+   <div class="qrow">
+    <input id="q" type="search" placeholder="Search tracks" aria-label="Search tracks by name or place" autocomplete="off">
+    <select id="region" aria-label="Go to a region"></select>
+   </div>
+   <div class="row" role="group" aria-label="Which tracks to show">
+    <button class="chip" id="fWc" type="button" aria-pressed="true"><span class="key wc" aria-hidden="true"></span>Wheelchair accessible</button>
+    <button class="chip" id="fEasy" type="button" aria-pressed="false"><span class="key easy" aria-hidden="true"></span>Easy walks (may have steps)</button>
+   </div>
+   <div class="row" role="group" aria-label="Filters">
+    <button class="chip" id="fToilet" type="button" aria-pressed="false">Accessible toilet nearby</button>
+    <button class="chip" id="fPark" type="button" aria-pressed="false">Mobility parking nearby</button>
+    <button class="chip" id="fOpen" type="button" aria-pressed="false">Hide closed</button>
+   </div>
+   <label class="sel">Length up to
+    <select id="fLen"><option value="0">any length</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select>
+   </label>
+   <div id="count" aria-live="polite"></div>
+  </div>
+  <ul id="list"></ul>
+ </section>
+ <section id="mapwrap" aria-label="Map">
+  <div id="map"></div>
+  <div id="tapmsg" role="status"><span>Tap the map where the missing track starts, or move the map so it is in the centre</span> <button type="button" id="tapCentre">Use map centre</button> <button type="button" id="tapCancel">Cancel</button></div>
+  <div id="card" role="region" aria-label="Track details" tabindex="-1"></div>
+ </section>
+</main>
+<dialog id="rep" aria-labelledby="repTitle">
+ <form id="repForm" method="dialog">
+  <h2 id="repTitle">Report a problem</h2>
+  <p id="repSpot" class="muted"></p>
+  <fieldset>
+   <legend>What's wrong?</legend>
+   <div id="repIssues"></div>
+  </fieldset>
+  <div id="howWrap">
+   <label for="repHow">How did you get on? (optional)</label>
+   <select id="repHow">
+    <option value="">Prefer not to say</option>
+    <option>Manual wheelchair, on my own</option>
+    <option>Manual wheelchair, with help</option>
+    <option>Power chair or mobility scooter</option>
+    <option>Walking frame, crutches or stick</option>
+    <option>Pushing a buggy or pram</option>
+    <option>I couldn't do it in a wheelchair</option>
+   </select>
+  </div>
+  <label for="repText">Details (optional)</label>
+  <textarea id="repText" rows="3" placeholder="For example: three steps at the bridge, or the gravel is loose after the first 200 m"></textarea>
+  <label for="repContact">Your email, if you'd like a reply (optional)</label>
+  <input id="repContact" type="email" autocomplete="email">
+  <div class="hp" aria-hidden="true"><label for="repHp">Leave this empty</label><input id="repHp" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+  <p class="muted small">Reports are sent by email using Formspree. See <a href="privacy.html" target="_blank" rel="noopener">how we handle your information</a>.</p>
+  <p id="repMsg" role="status" class="muted"></p>
+  <div class="acts">
+   <button class="btn" id="repSend" type="submit" value="send">Send report</button>
+   <button class="btn s" id="repClose" type="button">Cancel</button>
+  </div>
+ </form>
+</dialog>
+<footer>
+ <h2>About</h2>
+ <p>Tracks come from the Department of Conservation's open data: the walks on DOC's website graded easiest (easy access) or easy, and DOC's track records, which mark some tracks as wheelchair accessible and record closures. Surface, steps, toilets and mobility parking come from OpenStreetMap, which volunteers map. Street map © OpenStreetMap contributors. This site is independent and is not run by DOC.</p>
+ <p><button class="btn" id="feedback2" type="button">Send feedback about this app</button> <a class="btn s" href="privacy.html">Privacy</a></p>
+ <h3>Please check before you go</h3>
+ <ul>
+  <li><strong>Wheelchair accessible</strong> means DOC grades the walk as easy access: a well-formed, even surface with no steps or steep sections, though it may gently undulate. Some people will still need help on some sections.</li>
+  <li><strong>Easy walks</strong> are well formed and even, but may have steps.</li>
+  <li>Surface, steps, toilets and parking come from OpenStreetMap and may be missing or out of date. "Not recorded" doesn't mean there isn't one.</li>
+  <li>Check DOC's page for the track for alerts and closures before you go. Weather and slips can change a track quickly.</li>
+  <li>Track lengths are the mapped length. For a walk that returns the same way, double it.</li>
+  <li>Distances to you are straight-line, not driving routes.</li>
+ </ul>
+ <noscript><p>This map needs JavaScript. The Department of Conservation publishes this data as open data.</p></noscript>
+</footer>
+<script src="config.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
