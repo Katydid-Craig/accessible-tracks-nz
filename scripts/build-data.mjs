@@ -14,7 +14,7 @@ const ARC = 'https://services1.arcgis.com/3JjYDyG3oajxU6HO/ArcGIS/rest/services/
 const WEB = ARC + 'DOC_Walking_Experiences/FeatureServer/1/query';
 // DOC's track asset records (current, weekly refresh): wheelchair category and open/closed status.
 const ASSET = ARC + 'DOC_Tracks_Open_Data/FeatureServer/0/query';
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const UA = 'accessible-tracks-nz data build (https://github.com/Katydid-Craig/accessible-tracks-nz)';
 const NO_OSM = process.argv.includes('--no-osm');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -140,7 +140,7 @@ async function overpass(query) {
         return j.elements || [];
       } catch (e) { log('overpass', url.split('/')[2], e.message); await sleep(4000); }
     }
-    await sleep(30000 * (round + 1));
+    await sleep(20000 * (round + 1));
   }
   throw new Error('All Overpass servers failed');
 }
