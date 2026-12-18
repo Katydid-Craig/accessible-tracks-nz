@@ -225,6 +225,8 @@ async function save(osmDone, last) {
     r.s = s; delete r.bbox; delete r._pathsDone;
     return r;
   }).sort((a, b) => a.name.localeCompare(b.name));
+  // Each change to this file costs a Netlify deploy, so leave it alone if no track has changed
+  if (prevOsm && JSON.stringify(prevOsm.tracks) === JSON.stringify(rows)) { if (last) log('no track changes, file left as it was'); return; }
   const out = { built: new Date().toISOString(), osm: osmDone ? new Date().toISOString() : prevOsm?.osm, tracks: rows };
   await writeFile(OUT, JSON.stringify(out));
   if (last) log('wrote', rows.length, 'tracks,', Math.round(JSON.stringify(out).length / 1024), 'KB');

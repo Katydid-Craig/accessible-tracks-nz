@@ -1,5 +1,8 @@
 [build]
   publish = "."
+  # Each production deploy costs Netlify credits. Skip the deploy when a push only
+  # changes files that aren't part of the website (the data script, GitHub settings, README).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)scripts' ':(exclude).github' ':(exclude)README.md'"
 
 # Security headers: tell browsers what this site is allowed to do.
 # If you add a new outside service (a different map tile provider, analytics,
