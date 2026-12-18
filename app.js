@@ -145,6 +145,7 @@ function openTrack(id, how) {
    ${flagsOf(t).map(f => `<p class="flag">${esc(f)}</p>`).join('')}
    <dl>${detailRows(t).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
    <div class="acts">${t.url ? `<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">DOC page and alerts</a>` : ''}<a class="btn ${t.url ? 's' : ''}" href="${dir}" target="_blank" rel="noopener">Directions</a><button class="btn s" type="button" id="share">Share</button><button class="btn s" type="button" id="report">Report a problem</button></div>
+   <p class="note plan">A starting point for planning, not a guarantee. Check DOC's page and go with what you know works for you. <a href="#about">More</a></p>
    <p class="note">${t.src === 'web' ? 'DOC website walk' : 'DOC track record'}${t.flocs?.length ? ' · DOC track ' + esc(t.flocs.join(', ')) : ''}${t.osm ? ' · surface and facilities from OpenStreetMap' : ''}. Directions go to the track point nearest the parking, or to the start.</p>`;
   c.classList.add('on');
   c.querySelector('.x').onclick = closeTrack;

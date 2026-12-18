@@ -1,6 +1,6 @@
 // Offline support: keeps the app and the last track list available with no signal.
 // Map tiles are not cached.
-const V = 'at-v2';
+const V = 'at-v3';
 const SHELL = ['./', 'index.html', 'privacy.html', 'style.css', 'app.js', 'config.js', 'data/tracks.json', 'manifest.webmanifest', 'icons/icon-192.png',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js', 'vendor/leaflet.markercluster.js', 'vendor/MarkerCluster.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

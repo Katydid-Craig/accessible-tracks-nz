@@ -121,3 +121,4 @@ dl{clear:both}
 .xpin.wc{background:#1a5fb4}.xpin.tl{background:#6b6b6b}.xpin.mp{background:#1a5fb4;border-radius:50%}
 #list .lim small{font-weight:700}
 @media(max-width:820px){.thumb{width:96px;height:62px}}
+.note.plan a{color:var(--blue)}
